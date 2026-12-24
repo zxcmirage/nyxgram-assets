@@ -22,10 +22,10 @@ jobs:
         uses: actions/cache@v4
         with: {path: ~/blender, key: blender-4.5.18}
       - if: steps.c.outputs.cache-hit != 'true'
-        run: mkdir -p ~/blender && curl -fsSL --retry 5 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+        run: mkdir -p ~/blender && curl -fsSL --retry 8 --retry-all-errors --retry-delay 3 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
       - run: sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null
       - run: |
-          mkdir w o && openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in "$TAG.bin" | tar xz -C w
+          mkdir w o && openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in a.bin | tar xz -C w
           cd w && OUT=$PWD/../o bash part.sh "$PART" > ../log.txt 2>&1 || true
           cp ../log.txt ../o/log_"${PART//[^A-Za-z0-9]/_}".txt; cd .. && tar c -C o . | openssl enc -aes-256-cbc -pbkdf2 -pass env:K -out r.bin; ls o | wc -l
       - uses: actions/upload-artifact@v4
